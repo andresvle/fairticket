@@ -9,12 +9,14 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import upb.edu.co.fairticket.domain.model.User;
 import upb.edu.co.fairticket.domain.model.valueobjects.Email;
+import upb.edu.co.fairticket.domain.port.HashProcessor;
 import upb.edu.co.fairticket.domain.port.UserRepository;
 import upb.edu.co.fairticket.domain.exception.DomainException;
 
 import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -22,6 +24,9 @@ class RegisterUserUseCaseTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private HashProcessor hashProcessor;
 
     @InjectMocks
     private RegisterUserUseCase registerUserUseCase;
@@ -34,14 +39,17 @@ class RegisterUserUseCaseTest {
     })
     void testRegisterMultipleBuyersSuccess(String name, String emailStr) {
         when(userRepository.findByEmail(any(Email.class))).thenReturn(Optional.empty());
+        when(hashProcessor.hash(anyString())).thenReturn("hashedPassword");
         when(userRepository.save(any(User.class))).thenAnswer(i -> i.getArguments()[0]);
 
-        User result = registerUserUseCase.registerBuyer(name, emailStr);
+        User result = registerUserUseCase.registerBuyer(name, emailStr, "password123");
 
         assertNotNull(result);
         assertTrue(result.isBuyer());
         assertEquals(name, result.getName());
         assertEquals(emailStr, result.getEmail().value());
+        assertEquals("hashedPassword", result.getPasswordHash());
+        verify(hashProcessor).hash("password123");
         verify(userRepository).save(any(User.class));
     }
 
@@ -52,9 +60,10 @@ class RegisterUserUseCaseTest {
     })
     void testRegisterMultipleOrganizersSuccess(String name, String emailStr) {
         when(userRepository.findByEmail(any(Email.class))).thenReturn(Optional.empty());
+        when(hashProcessor.hash(anyString())).thenReturn("hashedPassword");
         when(userRepository.save(any(User.class))).thenAnswer(i -> i.getArguments()[0]);
 
-        User result = registerUserUseCase.registerOrganizer(name, emailStr);
+        User result = registerUserUseCase.registerOrganizer(name, emailStr, "password123");
 
         assertNotNull(result);
         assertTrue(result.isOrganizer());
@@ -63,10 +72,10 @@ class RegisterUserUseCaseTest {
 
     @Test
     void testRegisterBuyerDuplicateEmailThrowsException() {
-        when(userRepository.findByEmail(any(Email.class))).thenReturn(Optional.of(User.createBuyer("Existing", new Email("falcao@santamarta.com"))));
+        when(userRepository.findByEmail(any(Email.class))).thenReturn(Optional.of(User.createBuyer("Existing", new Email("falcao@santamarta.com"), "hash")));
 
         DomainException exception = assertThrows(DomainException.class, 
-            () -> registerUserUseCase.registerBuyer("Radamel Falcao", "falcao@santamarta.com"));
+            () -> registerUserUseCase.registerBuyer("Radamel Falcao", "falcao@santamarta.com", "password123"));
 
         assertTrue(exception.getMessage().contains("Email already registered"));
         verify(userRepository, never()).save(any());
@@ -74,9 +83,9 @@ class RegisterUserUseCaseTest {
     
     @Test
     void testRegisterOrganizerDuplicateEmailThrowsException() {
-        when(userRepository.findByEmail(any(Email.class))).thenReturn(Optional.of(User.createBuyer("Existing", new Email("goyo@chocquibtown.com"))));
+        when(userRepository.findByEmail(any(Email.class))).thenReturn(Optional.of(User.createBuyer("Existing", new Email("goyo@chocquibtown.com"), "hash")));
 
         assertThrows(DomainException.class, 
-            () -> registerUserUseCase.registerOrganizer("Goyo", "goyo@chocquibtown.com"));
+            () -> registerUserUseCase.registerOrganizer("Goyo", "goyo@chocquibtown.com", "password123"));
     }
 }

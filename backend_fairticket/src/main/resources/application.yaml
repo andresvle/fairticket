@@ -16,3 +16,8 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
     show-sql: false
+
+security:
+  hmac:
+    key: ${JWT_SECRET:defaultSecretKeyThatIsAtLeast256BitsLongForHmacSha256Algorithm}
+    expiry: ${JWT_EXPIRY:3600000}

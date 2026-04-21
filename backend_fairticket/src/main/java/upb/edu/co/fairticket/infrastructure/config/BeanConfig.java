@@ -3,6 +3,7 @@ package upb.edu.co.fairticket.infrastructure.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import upb.edu.co.fairticket.domain.port.EventRepository;
+import upb.edu.co.fairticket.domain.port.HashProcessor;
 import upb.edu.co.fairticket.domain.port.PurchaseRepository;
 import upb.edu.co.fairticket.domain.port.TicketRepository;
 import upb.edu.co.fairticket.domain.port.UserRepository;
@@ -17,6 +18,7 @@ import upb.edu.co.fairticket.domain.usecase.ticket.CancelTicketUseCase;
 import upb.edu.co.fairticket.domain.usecase.ticket.GetTicketsUseCase;
 import upb.edu.co.fairticket.domain.usecase.user.DeleteUserUseCase;
 import upb.edu.co.fairticket.domain.usecase.user.ListUserUseCase;
+import upb.edu.co.fairticket.domain.usecase.user.LoginUseCase;
 import upb.edu.co.fairticket.domain.usecase.user.ModifyUserUseCase;
 import upb.edu.co.fairticket.domain.usecase.user.RegisterUserUseCase;
 
@@ -25,8 +27,13 @@ public class BeanConfig {
 
     // User Use Cases
     @Bean
-    public RegisterUserUseCase registerUserUseCase(UserRepository userRepository) {
-        return new RegisterUserUseCase(userRepository);
+    public RegisterUserUseCase registerUserUseCase(UserRepository userRepository, HashProcessor hashProcessor) {
+        return new RegisterUserUseCase(userRepository, hashProcessor);
+    }
+
+    @Bean
+    public LoginUseCase loginUseCase(UserRepository userRepository, HashProcessor hashProcessor) {
+        return new LoginUseCase(userRepository, hashProcessor);
     }
 
     @Bean

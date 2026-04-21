@@ -11,5 +11,19 @@ services:
     volumes:
       - fairticket-data:/var/lib/postgresql/data
 
+  app:
+    build: .
+    container_name: fairticket-app
+    ports:
+      - "6001:6001"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fairticket
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: mysecretpassword
+      JWT_SECRET: myProductionSecretKeyThatIsAtLeast256BitsLongForHmacSha256Algorithm!!
+      JWT_EXPIRY: 3600000
+    depends_on:
+      - postgres
+
 volumes:
   fairticket-data:

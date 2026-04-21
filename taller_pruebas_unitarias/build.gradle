@@ -9,12 +9,16 @@ version = '1.0-SNAPSHOT'
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(25)
+        languageVersion = JavaLanguageVersion.of(21)
     }
 }
 
 repositories {
     mavenCentral()
+}
+
+configurations {
+     mockitoAgent
 }
 
 dependencies {
@@ -25,22 +29,14 @@ dependencies {
 
     // Mockito - Framework de mocking
     testImplementation 'org.mockito:mockito-core:5.21.0'
+    mockitoAgent 'org.mockito:mockito-core:5.21.0'
     testImplementation 'org.mockito:mockito-junit-jupiter:5.21.0'
 }
-
- configurations {
-     mockitoAgent
- }
 
 
 test {
     useJUnitPlatform()
-    jvmArgumentProviders.add(new CommandLineArgumentProvider() {
-        @Override
-        Iterable<String> asArguments() {
-            return ["-javaagent:${configurations.testRuntimeClasspath.find { it.name.contains("mockito-core") }}"]
-        }
-    })
+    jvmArgs("-XX:+EnableDynamicAgentLoading")
     testLogging {
         events "passed", "skipped", "failed"
         showStandardStreams = true
